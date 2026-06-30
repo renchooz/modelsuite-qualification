@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Sidebar from '../../components/admin/Sidebar';
 import TasksTable from '../../components/admin/TasksTable';
 import CreateTaskModal from '../../components/admin/CreateTaskModal';
@@ -21,6 +22,9 @@ const IconPlus = () => (
 );
 
 const AdminDashboard = () => {
+  const location = useLocation();
+  const isTasksView = location.pathname === '/admin/tasks';
+
   const [tasks, setTasks]           = useState([]);
   const [showCreate, setShowCreate] = useState(false);
   const [editTask, setEditTask]     = useState(null);
@@ -73,19 +77,23 @@ const AdminDashboard = () => {
           <div>
             <h1 className="font-display text-[22px] font-semibold tracking-tight"
               style={{ color: '#F0F0F0', fontFamily: 'Poppins, sans-serif' }}>
-              Task Management
+              {isTasksView ? 'Task Management' : 'Dashboard'}
             </h1>
             <p className="mt-0.5 text-[13px]" style={{ color: '#6B7280' }}>
-              Create, assign, and track all tasks across your talent pool.
+              {isTasksView
+                ? 'Create, assign, and track all tasks across your talent pool.'
+                : 'Overview of task activity across your talent pool.'}
             </p>
           </div>
 
+          {isTasksView && (
           <button
             onClick={() => setShowCreate(true)}
             className="btn-gradient flex items-center gap-2 px-4 py-2.5 rounded-[10px] text-[13px] font-semibold cursor-pointer font-sans">
             <IconPlus />
             Create Task
           </button>
+          )}
         </div>
 
         {/* Stats grid */}
@@ -104,7 +112,8 @@ const AdminDashboard = () => {
           ))}
         </div>
 
-        {/* Tasks table */}
+        {/* Tasks table — tasks view only */}
+        {isTasksView && (
         <div className="tasks-container page-section">
           {/* Table toolbar */}
           <div className="table-header-bar">
@@ -158,6 +167,7 @@ const AdminDashboard = () => {
 
           <TasksTable tasks={filteredTasks} onEdit={setEditTask} onRefresh={loadTasks} />
         </div>
+        )}
       </main>
 
       {showCreate && (

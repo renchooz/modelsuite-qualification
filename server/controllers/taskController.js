@@ -1,5 +1,7 @@
 ﻿const Task = require('../models/Task');
 
+const VALID_STATUSES = ['Open', 'Claimed', 'Submitted', 'Approved', 'Rejected'];
+
 // @desc  Get all tasks
 // @route GET /api/tasks
 // @access Admin
@@ -41,17 +43,35 @@ const createTask = async (req, res) => {
   const { title, description, status, assignedTo, dueDate } = req.body;
 
   try {
+    const trimmedTitle = title?.trim();
+    const trimmedDescription = description?.trim();
+    const trimmedStatus = status?.trim();
+    const trimmedDueDate = dueDate?.trim?.() ?? dueDate;
+
+    if (!trimmedTitle || !trimmedDescription || !trimmedStatus || !trimmedDueDate) {
+      return res.status(400).json({ message: 'Title, description, status, and due date are required' });
+    }
+
+    if (!VALID_STATUSES.includes(trimmedStatus)) {
+      return res.status(400).json({
+        message: `Status must be one of: ${VALID_STATUSES.join(', ')}`,
+      });
+    }
+
     const task = await Task.create({
-      title,
-      description,
-      status,
+      title: trimmedTitle,
+      description: trimmedDescription,
+      status: trimmedStatus,
       assignedTo: assignedTo || null,
-      dueDate,
+      dueDate: trimmedDueDate,
       createdBy: req.user._id,
     });
 
     res.status(201).json(task);
   } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: error.message });
+    }
     res.status(500).json({ message: error.message });
   }
 };
